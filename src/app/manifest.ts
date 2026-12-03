@@ -18,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
       ? [
           {
             src: "/Favicon/favicon_stockup.png",
-            sizes: "2750x2750",
+            sizes: "any",
             type: "image/png",
             purpose: "any",
           },

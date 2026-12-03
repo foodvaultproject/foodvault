@@ -34,18 +34,16 @@ const openGraphImage = {
 } as const;
 
 const stockupFavicon = "/Favicon/favicon_stockup.png";
+const foodvaultFavicon = "/Favicon/favicon_foodvault.ico";
+const favicon = stockupSite ? stockupFavicon : foodvaultFavicon;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
-  ...(stockupSite
-    ? {
-        icons: {
-          icon: [{ url: stockupFavicon, type: "image/png", sizes: "2750x2750" }],
-          shortcut: [{ url: stockupFavicon, type: "image/png" }],
-          apple: [{ url: stockupFavicon, type: "image/png" }],
-        },
-      }
-    : {}),
+  icons: {
+    icon: [{ url: favicon, type: stockupSite ? "image/png" : "image/x-icon" }],
+    shortcut: [{ url: favicon }],
+    apple: [{ url: favicon }],
+  },
   title: {
     default: defaultTitle,
     template: `%s | ${siteName}`,

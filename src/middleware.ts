@@ -38,9 +38,12 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (pathname === "/favicon.ico" && mode === "stockup") {
+  // Browsers request /favicon.ico on their own, ignoring the page's icon link.
+  if (pathname === "/favicon.ico") {
     const iconUrl = request.nextUrl.clone();
-    iconUrl.pathname = "/Favicon/favicon_stockup.png";
+    iconUrl.pathname =
+      mode === "stockup" ? "/Favicon/favicon_stockup.png" : "/Favicon/favicon_foodvault.ico";
+    iconUrl.search = "";
     return NextResponse.rewrite(iconUrl);
   }
 
@@ -160,6 +163,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|sitemap.xml|robots.txt|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|txt|xml|css|js|map|woff2?)$).*)",
+    "/((?!_next/static|_next/image|sitemap.xml|robots.txt|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|txt|xml|css|js|map|woff2?)$).*)",
   ],
 };
