@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: "My Dashboard",
   description:
     "Your FoodVault member dashboard for quick actions, favourites, and recently added brands.",
+  robots: { index: false, follow: false },
 };
 
 async function DashboardContent() {

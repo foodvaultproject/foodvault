@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAppMode, requestHost } from "@/lib/app-mode";
 import { createClient } from "@/lib/supabase/server";
 import { parseDeviceType } from "@/lib/affiliate/links";
 import { FV_REF_COOKIE } from "@/lib/store-integration/config";
@@ -30,6 +31,22 @@ function resolveRedirectUrl(result: ClickResult): string | null {
   return `${websiteUrl}${separator}fv_ref=${sessionToken}`;
 }
 
+function tagFoodVaultRedirectNoindex(request: NextRequest, response: NextResponse) {
+  if (getAppMode(requestHost(request)) === "foodvault") {
+    response.headers.set("X-Robots-Tag", "noindex");
+  }
+  return response;
+}
+
+function affiliateRedirect(
+  request: NextRequest,
+  url: string | URL,
+  init?: number | ResponseInit
+) {
+  const response = NextResponse.redirect(url, init);
+  return tagFoodVaultRedirectNoindex(request, response);
+}
+
 export async function GET(request: NextRequest, context: RouteContext) {
   const { brandSlug, affiliateCode } = await context.params;
   const userAgent = request.headers.get("user-agent");
@@ -49,18 +66,18 @@ export async function GET(request: NextRequest, context: RouteContext) {
   });
 
   if (error || !data) {
-    return NextResponse.redirect(new URL("/vault-market", request.url));
+    return affiliateRedirect(request, new URL("/vault-market", request.url));
   }
 
   const result = data as ClickResult;
 
   if (result.rate_limited) {
-    return NextResponse.redirect(new URL("/vault-market", request.url));
+    return affiliateRedirect(request, new URL("/vault-market", request.url));
   }
   const destination = resolveRedirectUrl(result);
 
   if (!destination) {
-    return NextResponse.redirect(new URL("/vault-market", request.url));
+    return affiliateRedirect(request, new URL("/vault-market", request.url));
   }
 
   try {
@@ -68,7 +85,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       ? destination
       : `https://${destination}`;
 
-    const response = NextResponse.redirect(redirectTarget, { status: 302 });
+    const response = affiliateRedirect(request, redirectTarget, { status: 302 });
 
     if (result.session_token) {
       const maxAge = Math.max(1, Number(result.cookie_duration_days ?? 30)) * 24 * 60 * 60;
@@ -83,6 +100,6 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
     return response;
   } catch {
-    return NextResponse.redirect(new URL("/vault-market", request.url));
+    return affiliateRedirect(request, new URL("/vault-market", request.url));
   }
 }

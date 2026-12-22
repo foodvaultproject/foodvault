@@ -11,10 +11,20 @@ const FOODVAULT_DIRECTORY_PATHS = [
   "/vault-market",
 ];
 
+const FOODVAULT_MEMBER_AND_AFFILIATE_PATHS = [
+  "/go",
+  "/dashboard",
+  "/membership",
+  "/favorites",
+];
+
 export default function robots(): MetadataRoute.Robots {
   const mode = getAppMode();
   const origin = canonicalSiteOrigin(mode);
-  const disallow = mode === "foodvault" ? [...PRIVATE_PATHS, ...FOODVAULT_DIRECTORY_PATHS] : PRIVATE_PATHS;
+  const disallow =
+    mode === "foodvault"
+      ? [...PRIVATE_PATHS, ...FOODVAULT_DIRECTORY_PATHS, ...FOODVAULT_MEMBER_AND_AFFILIATE_PATHS]
+      : PRIVATE_PATHS;
 
   return {
     rules: [

@@ -8,6 +8,7 @@ import { getMemberFavoritePartners } from "@/lib/member/favorites-queries";
 export const metadata: Metadata = {
   title: "Favorites",
   description: "Your saved FoodVault partner brands and member offers.",
+  robots: { index: false, follow: false },
 };
 
 async function FavoritesContent() {

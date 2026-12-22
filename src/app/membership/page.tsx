@@ -11,6 +11,7 @@ import { reconcileMemberSubscription } from "@/lib/payment-service/providers/str
 export const metadata: Metadata = {
   title: "Membership",
   description: "Manage your FoodVault membership, billing, and subscription.",
+  robots: { index: false, follow: false },
 };
 
 async function MembershipContent() {
