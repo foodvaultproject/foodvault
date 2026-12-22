@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { CookieContent } from "@/components/legal/CookieContent";
 import { isStockUpRequest, StockUpCookieContent } from "@/components/legal/StockUpLegal";
 
+export const revalidate = 86400;
+
 export async function generateMetadata(): Promise<Metadata> {
-  if (await isStockUpRequest()) {
+  if (isStockUpRequest()) {
     return {
       title: "Cookie Policy",
       description: "How StockUp uses cookies to keep you signed in and remember your cart.",
@@ -18,6 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CookiesPage() {
-  if (await isStockUpRequest()) return <StockUpCookieContent />;
+  if (isStockUpRequest()) return <StockUpCookieContent />;
   return <CookieContent />;
 }

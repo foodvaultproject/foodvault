@@ -12,6 +12,17 @@ function authorizeCron(request: NextRequest) {
   return request.headers.get("authorization") === `Bearer ${secret}`;
 }
 
+function hasQueuedWork(result: { count: number | null; error: { message: string } | null }) {
+  if (result.error) return true;
+  return (result.count ?? 0) > 0;
+}
+
+function previousMonthWindow(now = new Date()) {
+  const periodEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const periodStart = new Date(Date.UTC(periodEnd.getUTCFullYear(), periodEnd.getUTCMonth() - 1, 1));
+  return { periodStart: periodStart.toISOString(), periodEnd: periodEnd.toISOString() };
+}
+
 export async function POST(request: NextRequest) {
   if (!authorizeCron(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -20,6 +31,26 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient();
   if (!admin) {
     return NextResponse.json({ error: "Admin client unavailable" }, { status: 503 });
+  }
+
+  const { periodStart, periodEnd } = previousMonthWindow();
+  const [approvedCommissions, openInvoices, pendingPayouts] = await Promise.all([
+    admin
+      .from("commission_records")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "approved")
+      .gte("approved_at", periodStart)
+      .lt("approved_at", periodEnd),
+    admin.from("billing_invoices").select("id", { count: "exact", head: true }).eq("status", "open"),
+    admin.from("payout_items").select("id", { count: "exact", head: true }).eq("status", "pending"),
+  ]);
+
+  if (
+    !hasQueuedWork(approvedCommissions) &&
+    !hasQueuedWork(openInvoices) &&
+    !hasQueuedWork(pendingPayouts)
+  ) {
+    return NextResponse.json({ ok: true, skipped: true });
   }
 
   try {

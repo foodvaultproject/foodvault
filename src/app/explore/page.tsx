@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Explore & Save",
   description:
     "Discover gallery moments from FoodVault partner brands and visit the brands you love.",
+  robots: { index: false, follow: false },
 };
 
 export default async function ExplorePage() {

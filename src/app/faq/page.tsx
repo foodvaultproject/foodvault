@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { FAQMainContent } from "@/components/faq/FAQContent";
 import { FAQContactCTA, FAQHero } from "@/components/faq/FAQPageSections";
 import { StockUpFaqPage } from "@/components/faq/StockUpFaqPage";
@@ -11,19 +10,14 @@ import {
   stockUpFaqPlainAnswer,
 } from "@/data/stockup-faq";
 import { getMemberFaqs } from "@/data/faq";
-import { getAppMode, STOCKUP_ORIGIN } from "@/lib/app-mode";
+import { isStockupMode, STOCKUP_ORIGIN } from "@/lib/app-mode";
 import { getCachedMembershipSettings } from "@/lib/cache/public-directory";
 import { formatMembershipPriceMonthly } from "@/lib/member/pricing";
 
 export const revalidate = 86400;
 
-async function requestIsStockUp() {
-  const headerStore = await headers();
-  return getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host")) === "stockup";
-}
-
 export async function generateMetadata(): Promise<Metadata> {
-  const stockup = await requestIsStockUp();
+  const stockup = isStockupMode();
 
   if (stockup) {
     return {
@@ -67,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FAQPage() {
-  const stockup = await requestIsStockUp();
+  const stockup = isStockupMode();
 
   if (stockup) {
     const faqSchema = {

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { DiscoverHeader } from "@/components/discover/DiscoverHeader";
 import {
   FeaturedArticleSection,
@@ -11,22 +10,19 @@ import {
 import { DiscoverSectionGrid } from "@/components/discover/DiscoverSectionGrid";
 import { DiscoverArticleTile } from "@/components/discover/DiscoverArticleTile";
 import { getCachedDiscoverPageContent } from "@/lib/cache/public-directory";
-import { canonicalSiteOrigin, getAppMode } from "@/lib/app-mode";
+import { canonicalSiteOrigin, isStockupMode } from "@/lib/app-mode";
 import { DISCOVER_PAGE_TITLE } from "@/lib/discover/categories";
 import type { DiscoverSite } from "@/lib/admin/types";
 import Link from "next/link";
 
 export const revalidate = 86400;
 
-async function requestDiscoverSite(): Promise<DiscoverSite> {
-  const headerStore = await headers();
-  return getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host")) === "stockup"
-    ? "stockup"
-    : "foodvault";
+function discoverSite(): DiscoverSite {
+  return isStockupMode() ? "stockup" : "foodvault";
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const site = await requestDiscoverSite();
+  const site = discoverSite();
   const origin = canonicalSiteOrigin(site);
   if (site === "stockup") {
     return {
@@ -46,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DiscoverPage() {
-  const site = await requestDiscoverSite();
+  const site = discoverSite();
   const content = await getCachedDiscoverPageContent(site);
 
   if (site === "stockup") {

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { DiscoverArticlePage } from "@/components/discover/DiscoverArticlePage";
-import { canonicalSiteOrigin, getAppMode } from "@/lib/app-mode";
+import { canonicalSiteOrigin, isStockupMode } from "@/lib/app-mode";
 import {
   getCachedDiscoverArticlePageData,
   getCachedDiscoverArticleSlugs,
@@ -19,11 +18,8 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-async function requestDiscoverSite(): Promise<DiscoverSite> {
-  const headerStore = await headers();
-  return getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host")) === "stockup"
-    ? "stockup"
-    : "foodvault";
+function discoverSite(): DiscoverSite {
+  return isStockupMode() ? "stockup" : "foodvault";
 }
 
 export async function generateStaticParams() {
@@ -38,7 +34,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const site = await requestDiscoverSite();
+  const site = discoverSite();
   const article = await getCachedPublishedArticleBySlug(slug, site);
   const origin = canonicalSiteOrigin(site);
 
@@ -74,7 +70,7 @@ export default async function DiscoverArticleRoute({ params }: Props) {
   const { slug } = await params;
   if ((RESERVED_DISCOVER_SLUGS as readonly string[]).includes(slug)) notFound();
 
-  const site = await requestDiscoverSite();
+  const site = discoverSite();
   const pageData = await getCachedDiscoverArticlePageData(slug, site);
   if (!pageData) notFound();
 

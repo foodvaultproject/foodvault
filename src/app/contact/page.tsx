@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { ContactAlert, ContactHero } from "@/components/contact/ContactSidebar";
-import { getAppMode } from "@/lib/app-mode";
+import { isStockupMode } from "@/lib/app-mode";
 
-async function requestIsStockUp() {
-  const headerStore = await headers();
-  return getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host")) === "stockup";
-}
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const stockup = await requestIsStockUp();
+  const stockup = isStockupMode();
   return {
     title: "Contact Us",
     description: stockup
@@ -20,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const stockup = await requestIsStockUp();
+  const stockup = isStockupMode();
   return (
     <div className={stockup ? "stockup-contact bg-background" : undefined}>
       <ContactHero stockup={stockup} />

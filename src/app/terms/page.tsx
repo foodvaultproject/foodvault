@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { TermsContent } from "@/components/legal/TermsContent";
 import { isStockUpRequest, StockUpTermsContent } from "@/components/legal/StockUpLegal";
 
+export const revalidate = 86400;
+
 export async function generateMetadata(): Promise<Metadata> {
-  if (await isStockUpRequest()) {
+  if (isStockUpRequest()) {
     return {
       title: "Terms of Use",
       description: "StockUp terms for grocery shopping, accounts, and orders in New Zealand.",
@@ -18,6 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TermsPage() {
-  if (await isStockUpRequest()) return <StockUpTermsContent />;
+  if (isStockUpRequest()) return <StockUpTermsContent />;
   return <TermsContent />;
 }

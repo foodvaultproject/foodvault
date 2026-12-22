@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { PrivacyContent } from "@/components/legal/PrivacyContent";
 import { isStockUpRequest, StockUpPrivacyContent } from "@/components/legal/StockUpLegal";
 
+export const revalidate = 86400;
+
 export async function generateMetadata(): Promise<Metadata> {
-  if (await isStockUpRequest()) {
+  if (isStockUpRequest()) {
     return {
       title: "Privacy Policy",
       description:
@@ -19,6 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PrivacyPage() {
-  if (await isStockUpRequest()) return <StockUpPrivacyContent />;
+  if (isStockUpRequest()) return <StockUpPrivacyContent />;
   return <PrivacyContent />;
 }

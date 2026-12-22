@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { DiscoverArticleTile } from "@/components/discover/DiscoverArticleTile";
 import { DiscoverSectionGrid } from "@/components/discover/DiscoverSectionGrid";
-import { canonicalSiteOrigin, getAppMode } from "@/lib/app-mode";
+import { canonicalSiteOrigin, isStockupMode } from "@/lib/app-mode";
 import { getPublishedArticlesByCategory } from "@/lib/discover/queries";
 
 export const revalidate = 86400;
@@ -13,10 +12,7 @@ const DESCRIPTION =
   "Savings guides for StockUp shoppers. See how saver pricing on in-stock New Zealand groceries adds up across a weekly shop.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const headerStore = await headers();
-  const stockup =
-    getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host")) === "stockup";
-  if (!stockup) return { title: "Not Found" };
+  if (!isStockupMode()) return { title: "Not Found" };
   const origin = canonicalSiteOrigin("stockup");
   return {
     title: TITLE,
@@ -27,10 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StockUpSavingsHubPage() {
-  const headerStore = await headers();
-  if (getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host")) !== "stockup") {
-    notFound();
-  }
+  if (!isStockupMode()) notFound();
 
   const articles = await getPublishedArticlesByCategory("stockup", "Savings");
 

@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { getAppMode } from "@/lib/app-mode";
+import { isStockupMode } from "@/lib/app-mode";
 import { LegalDocShell, LegalSection } from "@/components/legal/LegalDocShell";
 
-export async function isStockUpRequest() {
-  const headerStore = await headers();
-  return getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host")) === "stockup";
+export function isStockUpRequest() {
+  return isStockupMode();
 }
 
 const OPERATOR = "Britomart Groceries Limited";

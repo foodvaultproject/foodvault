@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
 import { canonicalSiteOrigin, getAppMode, STOCKUP_ORIGIN } from "@/lib/app-mode";
 import { pantryProductPath } from "@/lib/commerce/catalog";
 import { getActiveVaultMarketProducts } from "@/lib/commerce/products";
@@ -9,6 +8,7 @@ import {
   getSitemapBrandEntries,
   getSitemapDiscoverEntries,
 } from "@/lib/sitemap/entries";
+import { createPublicReadClient } from "@/lib/supabase/public-read";
 
 export const revalidate = 86400;
 
@@ -30,17 +30,14 @@ const STOCKUP_STATIC_ROUTES: Array<{
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const headerStore = await headers();
-  const site =
-    getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host")) === "stockup"
-      ? "stockup"
-      : "foodvault";
+  const supabase = createPublicReadClient();
+  const site = getAppMode() === "stockup" ? "stockup" : "foodvault";
   const origin = canonicalSiteOrigin(site);
   const generatedAt = new Date();
 
   if (site === "stockup") {
     const [discoverEntries, products] = await Promise.all([
-      getSitemapDiscoverEntries("stockup"),
+      getSitemapDiscoverEntries("stockup", supabase),
       getActiveVaultMarketProducts(),
     ]);
 
@@ -67,8 +64,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const [brandEntries, discoverEntries] = await Promise.all([
-    getSitemapBrandEntries(),
-    getSitemapDiscoverEntries("foodvault"),
+    getSitemapBrandEntries(supabase),
+    getSitemapDiscoverEntries("foodvault", supabase),
   ]);
 
   return [

@@ -1,22 +1,27 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
 import { canonicalSiteOrigin, getAppMode } from "@/lib/app-mode";
 
 const PUBLIC_PATHS = ["/", "/pantry", "/discover", "/faq"];
 const PRIVATE_PATHS = ["/admin", "/api", "/account", "/checkout", "/order-success"];
+const FOODVAULT_DIRECTORY_PATHS = [
+  "/browse-brands",
+  "/explore",
+  "/partners",
+  "/search",
+  "/vault-market",
+];
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const headerStore = await headers();
-  const origin = canonicalSiteOrigin(
-    getAppMode(headerStore.get("x-forwarded-host") ?? headerStore.get("host"))
-  );
+export default function robots(): MetadataRoute.Robots {
+  const mode = getAppMode();
+  const origin = canonicalSiteOrigin(mode);
+  const disallow = mode === "foodvault" ? [...PRIVATE_PATHS, ...FOODVAULT_DIRECTORY_PATHS] : PRIVATE_PATHS;
 
   return {
     rules: [
       {
         userAgent: ["Googlebot", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"],
         allow: PUBLIC_PATHS,
-        disallow: PRIVATE_PATHS,
+        disallow,
       },
       {
         userAgent: ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Amazonbot"],
@@ -25,7 +30,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       {
         userAgent: "*",
         allow: "/",
-        disallow: PRIVATE_PATHS,
+        disallow,
       },
     ],
     sitemap: `${origin}/sitemap.xml`,

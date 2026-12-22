@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { RefundContent } from "@/components/legal/RefundContent";
 import { isStockUpRequest, StockUpRefundContent } from "@/components/legal/StockUpLegal";
 
+export const revalidate = 86400;
+
 export async function generateMetadata(): Promise<Metadata> {
-  if (await isStockUpRequest()) {
+  if (isStockUpRequest()) {
     return {
       title: "Refund Policy",
       description: "How StockUp handles refunds and cancellations for grocery orders.",
@@ -18,6 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RefundPolicyPage() {
-  if (await isStockUpRequest()) return <StockUpRefundContent />;
+  if (isStockUpRequest()) return <StockUpRefundContent />;
   return <RefundContent />;
 }

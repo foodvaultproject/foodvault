@@ -1,8 +1,9 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { featuredBrands } from "@/data/homepage";
 import { mockArticles } from "@/lib/admin/mock-data";
 import { isSupabaseConfigured } from "@/lib/auth";
 import { partnerProfileSlug } from "@/lib/member/favorites-utils";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicReadClient } from "@/lib/supabase/public-read";
 
 export const SITEMAP_BASE_URL = "https://www.foodvault.co.nz";
 
@@ -14,8 +15,6 @@ type StaticSitemapRoute = {
 
 export const STATIC_SITEMAP_ROUTES: StaticSitemapRoute[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
-  { path: "/search", changeFrequency: "daily", priority: 0.9 },
-  { path: "/explore", changeFrequency: "daily", priority: 0.9 },
   { path: "/how-it-works", changeFrequency: "monthly", priority: 0.8 },
   { path: "/for-brands", changeFrequency: "monthly", priority: 0.8 },
   { path: "/pricing", changeFrequency: "weekly", priority: 0.8 },
@@ -25,7 +24,6 @@ export const STATIC_SITEMAP_ROUTES: StaticSitemapRoute[] = [
   { path: "/contact", changeFrequency: "monthly", priority: 0.6 },
   { path: "/faq", changeFrequency: "monthly", priority: 0.6 },
   { path: "/discover", changeFrequency: "weekly", priority: 0.7 },
-  { path: "/vault-market", changeFrequency: "weekly", priority: 0.7 },
   { path: "/partner-application", changeFrequency: "monthly", priority: 0.6 },
   { path: "/affiliate-program", changeFrequency: "monthly", priority: 0.5 },
   { path: "/affiliate-program/faq", changeFrequency: "monthly", priority: 0.4 },
@@ -47,15 +45,15 @@ function parseLastModified(value: string | null | undefined): Date {
   return Number.isNaN(parsed) ? new Date() : new Date(parsed);
 }
 
-export async function getSitemapBrandEntries(): Promise<SitemapDynamicEntry[]> {
-  if (!isSupabaseConfigured()) {
+export async function getSitemapBrandEntries(
+  supabase: SupabaseClient | null = createPublicReadClient()
+): Promise<SitemapDynamicEntry[]> {
+  if (!isSupabaseConfigured() || !supabase) {
     return featuredBrands.map((brand) => ({
       path: `/brands/${partnerProfileSlug(brand.name)}`,
       lastModified: new Date(),
     }));
   }
-
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("v_public_brand_profile")
     .select("slug, updated_at")
@@ -82,9 +80,10 @@ export async function getSitemapBrandEntries(): Promise<SitemapDynamicEntry[]> {
 }
 
 export async function getSitemapDiscoverEntries(
-  site: "foodvault" | "stockup" = "foodvault"
+  site: "foodvault" | "stockup" = "foodvault",
+  supabase: SupabaseClient | null = createPublicReadClient()
 ): Promise<SitemapDynamicEntry[]> {
-  if (!isSupabaseConfigured()) {
+  if (!isSupabaseConfigured() || !supabase) {
     return mockArticles
       .filter(
         (article) =>
@@ -96,7 +95,6 @@ export async function getSitemapDiscoverEntries(
       }));
   }
 
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("discover_articles")
     .select("slug, updated_at, publish_date, created_at, site")

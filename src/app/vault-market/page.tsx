@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   },
   description:
     "Browse FoodVault partner brands, local venue discounts, and direct-to-consumer offers across New Zealand.",
+  robots: { index: false, follow: false },
 };
 
 export default async function VaultMarketDirectoryPage() {

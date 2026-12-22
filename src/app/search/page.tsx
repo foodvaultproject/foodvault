@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Search Brands",
   description:
     "Search FoodVault partner brands and unlock member savings across New Zealand.",
+  robots: { index: false, follow: false },
 };
 
 export default async function SearchPage() {

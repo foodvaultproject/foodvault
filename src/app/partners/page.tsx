@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Our Partners | FoodVault",
   description:
     "Browse the New Zealand brands participating in FoodVault and offering exclusive member discounts.",
+  robots: { index: false, follow: false },
 };
 
 export default async function OurPartnersPage() {
