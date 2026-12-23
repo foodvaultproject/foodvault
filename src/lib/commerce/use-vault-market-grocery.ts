@@ -1,27 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GROCERY_LIST_CHANGE_EVENT } from "@/lib/commerce/grocery-list";
 import {
-  GROCERY_LIST_CHANGE_EVENT,
-  readGroceryList,
-} from "@/lib/commerce/grocery-list";
+  readGroceryListIfAuthenticated,
+  resolveGroceryListAuthenticated,
+} from "@/lib/commerce/grocery-list-access";
 
 export function useVaultMarketGroceryCount() {
   const [count, setCount] = useState(0);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    function sync() {
-      setCount(readGroceryList().length);
+    let cancelled = false;
+
+    async function sync() {
+      const authenticated = await resolveGroceryListAuthenticated();
+      if (cancelled) return;
+      setCount(readGroceryListIfAuthenticated(authenticated).length);
       setReady(true);
     }
 
-    sync();
-    window.addEventListener(GROCERY_LIST_CHANGE_EVENT, sync);
-    window.addEventListener("storage", sync);
+    const onExternalChange = () => {
+      void sync();
+    };
+
+    void sync();
+    window.addEventListener(GROCERY_LIST_CHANGE_EVENT, onExternalChange);
+    window.addEventListener("storage", onExternalChange);
     return () => {
-      window.removeEventListener(GROCERY_LIST_CHANGE_EVENT, sync);
-      window.removeEventListener("storage", sync);
+      cancelled = true;
+      window.removeEventListener(GROCERY_LIST_CHANGE_EVENT, onExternalChange);
+      window.removeEventListener("storage", onExternalChange);
     };
   }, []);
 

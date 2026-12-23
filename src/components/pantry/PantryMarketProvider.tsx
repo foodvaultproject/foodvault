@@ -26,11 +26,14 @@ import {
   writeVaultMarketCart,
 } from "@/lib/commerce/cart";
 import {
+  readGroceryListIfAuthenticated,
+  resolveGroceryListAuthenticated,
+} from "@/lib/commerce/grocery-list-access";
+import {
   GROCERY_LIST_CHANGE_EVENT,
   GROCERY_LIST_OPEN_EVENT,
   addGroceryItemsToCart,
   consumeGroceryListOpenFlag,
-  readGroceryList,
   removeGroceryListItem,
   setGroceryListQuantity,
   setGroceryListSelected,
@@ -96,7 +99,10 @@ export function PantryMarketProvider({
 
   useEffect(() => {
     setCart(applyCatalogPricing(readVaultMarketCart(), productsRef.current));
-    setGroceryList(readGroceryList());
+    void (async () => {
+      const authenticated = await resolveGroceryListAuthenticated();
+      setGroceryList(readGroceryListIfAuthenticated(authenticated));
+    })();
     if (consumeVaultMarketCartOpenFlag()) {
       setGroceryOpen(false);
       setCartOpen(true);
@@ -120,7 +126,10 @@ export function PantryMarketProvider({
     }
 
     function handleGroceryChange() {
-      setGroceryList(readGroceryList());
+      void (async () => {
+        const authenticated = await resolveGroceryListAuthenticated();
+        setGroceryList(readGroceryListIfAuthenticated(authenticated));
+      })();
     }
 
     window.addEventListener(VAULT_MARKET_CART_OPEN_EVENT, handleCartOpen);

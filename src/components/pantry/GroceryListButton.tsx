@@ -35,7 +35,7 @@ export function GroceryListButton({
       />
       {variant === "chrome" ? (
         <span className="hidden sm:inline">
-          {ready ? `List · ${count}` : "My List"}
+          {ready && count > 0 ? `List · ${count}` : "My List"}
         </span>
       ) : null}
       {ready && count > 0 ? (

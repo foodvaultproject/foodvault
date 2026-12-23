@@ -13,6 +13,7 @@ import {
   setSessionHintsClient,
   syncSessionHintsFromSession,
 } from "@/lib/auth/session-hint";
+import { clearGroceryList } from "@/lib/commerce/grocery-list";
 import { supabaseAuthCaptchaOptions } from "@/lib/auth/supabase-captcha";
 import { storeOAuthIntentAction } from "@/lib/auth/oauth-intent-actions";
 import {
@@ -292,6 +293,7 @@ export async function signOut() {
       localStorage.setItem(`fv-listing-live-dismissed:${partnerId}`, "1");
       sessionStorage.removeItem("fv-active-partner-id");
     }
+    clearGroceryList();
   }
 
   if (!isSupabaseConfigured()) {

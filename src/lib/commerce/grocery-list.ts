@@ -47,6 +47,16 @@ export function readGroceryList(): GroceryListItem[] {
   }
 }
 
+export function clearGroceryList(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(GROCERY_LIST_KEY);
+  } catch {
+    // ignore quota / privacy errors
+  }
+  window.dispatchEvent(new Event(GROCERY_LIST_CHANGE_EVENT));
+}
+
 export function writeGroceryList(items: GroceryListItem[]): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(GROCERY_LIST_KEY, JSON.stringify(items));
